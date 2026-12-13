@@ -1,0 +1,14 @@
+{
+  "trajectories.json": {
+    "bytes": 29568041,
+    "sha256": "d772f0d7766c622c20bc524e5b1928300c0ad51613f864fa28153151fb64862b"
+  },
+  "evaluated.json": {
+    "bytes": 1740750,
+    "sha256": "12b0308687aa775ca6e20be256289631d91981195f118cc2e1ee706969df4b5d"
+  },
+  "summary.json": {
+    "bytes": 20362,
+    "sha256": "61f6c22b21749817abd7060c36e0645a862196194cd4f20242aa8d2a9841f92a"
+  }
+}

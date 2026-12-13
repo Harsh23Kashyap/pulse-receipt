@@ -1,0 +1,18 @@
+{
+  "title": "Dynamic Symmetric Point Tracking: Tackling Non-ideal Reference in Analog In-memory Training",
+  "authors": [
+    "Quan Xiao",
+    "Jindan Li",
+    "Zhaoxian Wu",
+    "Tayfun Gokmen",
+    "Tianyi Chen"
+  ],
+  "url": "https://arxiv.org/abs/2602.21321v2",
+  "pdf_sha256": "ceefc95608510701e91556d5c8e82b4e4192634b70613b801ab16fcc68056622",
+  "upstream_commit": "51f6e7fedadf54cc08d3251b898f70366eb3a75a",
+  "read_physical_pages": 36,
+  "model_scope": "Scalar aligned soft-bound alternating calibration;notfullE-RIDERtraining/AIHWKit/physicaldevice",
+  "native_author_artifact_executed": false,
+  "supplied_binary_compatibility": "Linux/Python3.10/x86_64/CUDA;notdirectlycompatiblewiththisMac",
+  "signed_bound_convention": "tau_min=tau_max=positive1;physicalbounds[-1,1]"
+}

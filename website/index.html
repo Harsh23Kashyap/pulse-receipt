@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="A source-bound review of alternating-pulse calibration: read costs, eight saved readings, fit acceptance and averaging controls."
+    />
+    <title>Pulse Receipt — count the reads</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#bench">Skip to calibration review</a>
+    <header>
+      <a class="brand" href="#"
+        ><span aria-hidden="true">▥</span> PULSE RECEIPT</a
+      >
+      <nav aria-label="Main">
+        <a href="#bench">Review</a><a href="#study">Study</a
+        ><a href="https://github.com/Harsh23Kashyap/pulse-receipt">Code ↗</a
+        ><button id="theme" aria-label="Switch to light appearance">◐</button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">ANALOG CALIBRATION / A SCALAR SIMULATION</p>
+        <h1>Most of the gain<br />is averaging.</h1>
+        <div class="hero-bottom">
+          <p>
+            Does fitting the pulse response beat simply averaging the same eight
+            readings? In this study, the primary difference is small—and most
+            fits fall back.
+          </p>
+          <div>
+            <strong>41 / 576</strong
+            ><span
+              >primary windows pass the fit guards.<br />The other 535 use the
+              eight-read mean.</span
+            >
+          </div>
+        </div>
+        <a class="jump" href="#bench"
+          >Inspect a calibration receipt <span aria-hidden="true">↓</span></a
+        >
+      </section>
+      <section id="bench" tabindex="-1" aria-labelledby="bench-title">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">01 / CALIBRATION REVIEW</p>
+            <h2 id="bench-title">Show the measurements.</h2>
+          </div>
+          <button id="reset">Reset illustration ↺</button>
+        </div>
+        <p class="scope">
+          The default is the predeclared noiseless D01 illustration, not a
+          representative primary noisy case. These are authored scalar
+          simulations with ideal readouts, not measurements from physical
+          hardware.
+        </p>
+        <div id="loading" role="status">Loading checked evidence…</div>
+        <div id="failure" role="alert" hidden>
+          Evidence could not be loaded or verified. Review and export are
+          unavailable. <button id="retry">Retry evidence</button>
+        </div>
+        <div id="loaded" hidden>
+          <div class="controls">
+            <label>Device<select id="device"></select></label>
+            <fieldset>
+              <legend>Pulse granularity δ</legend>
+              <div id="delta" class="segments"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Cycle noise σ</legend>
+              <div id="noise" class="segments"></div>
+            </fieldset>
+            <fieldset>
+              <legend>First pulse</legend>
+              <div id="phase" class="segments"></div>
+            </fieldset>
+            <label>Noise stream<select id="replicate"></select></label>
+            <fieldset>
+              <legend>Pulse budget</legend>
+              <div id="budgets" class="segments"></div>
+            </fieldset>
+          </div>
+          <div class="receipt-heading">
+            <div>
+              <span id="fit-badge" class="badge"></span>
+              <h3 id="run-title"></h3>
+              <p id="fit-reason"></p>
+            </div>
+            <p id="model-label" class="mono"></p>
+          </div>
+          <div id="scores" class="scores" aria-live="polite"></div>
+          <div class="trace">
+            <div class="plot-title">
+              <h3>Pulse history</h3>
+              <p>
+                Overview: every 32nd saved state. The final eight readings below
+                are complete.
+              </p>
+            </div>
+            <div id="overview"></div>
+          </div>
+          <div class="window">
+            <div class="plot-title">
+              <h3>Eight readouts. Seven transitions.</h3>
+              <p>
+                Local vertical scale; offsets 0–7 are readings 1–8. Values shown
+                rounded. Export retains saved precision.
+              </p>
+            </div>
+            <div id="detail"></div>
+            <div class="replay">
+              <button id="next">Next reading</button
+              ><button id="play">Replay readings</button
+              ><button id="stop" disabled>Stop</button
+              ><span id="motion-status" role="status"
+                >Static view; fit uses all eight readings.</span
+              >
+            </div>
+            <div id="readings"></div>
+          </div>
+          <details>
+            <summary>Inspect the fit and its fallback guards</summary>
+            <div class="details">
+              <p>
+                Separate ordinary least-squares fits describe the up/down maps.
+                The balanced-response point is inferred without the nominal
+                device amplitudes or true reference. Ill-conditioned,
+                noncontractive, polarity-inconsistent or out-of-bounds fits are
+                rejected; the candidate then uses the eight-read mean.
+              </p>
+              <div id="fit-table"></div>
+              <p>
+                The fitted rule and mean each require eight state readings. The
+                endpoint needs one. None uses extra pulses beyond the selected
+                budget. Readout noise and read energy are not simulated.
+              </p>
+            </div>
+          </details>
+          <div class="memo">
+            <div>
+              <p class="eyebrow">REVIEW RECEIPT</p>
+              <h3>Keep the inputs and the decision.</h3>
+              <p>
+                Export the exact readout window, pulse phases, fit diagnostics,
+                control results, protocol hash and your note. Scientific values
+                are read-only; notes stay in this browser.
+              </p>
+            </div>
+            <div>
+              <button id="edit">Write a review note</button>
+              <div id="editor" hidden>
+                <label for="note">Personal review note</label
+                ><textarea id="note" rows="4" maxlength="4000"></textarea>
+                <div class="replay">
+                  <button id="save">Save note</button
+                  ><button id="cancel">Cancel</button>
+                </div>
+              </div>
+              <p id="note-preview">No saved note.</p>
+              <button id="export" class="primary">Export this receipt ↓</button>
+              <p id="note-status" role="status" class="small"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="study">
+        <p class="eyebrow">02 / THE STRONGER CONTROL</p>
+        <h2>A near-tie against<br />the same read budget.</h2>
+        <p class="study-intro">
+          At 2,048 pulses and cycle noise 0.2, fitting lowers mean squared
+          reference error by about <strong>0.39%</strong> relative to the
+          eight-read mean. Across the 24 authored devices, 7 improve, 6 worsen
+          and 11 tie within the registered tolerance. That does not establish a
+          robust general improvement.
+        </p>
+        <div id="primary-chart"></div>
+        <p class="scope">
+          The much larger difference versus the one-read endpoint mostly comes
+          from taking more readings. All rejected fits count in the primary
+          result. No accepted-only comparison is promoted as the main finding.
+        </p>
+        <details>
+          <summary>See all budgets, including the noisy loss</summary>
+          <div class="details">
+            <div id="strata"></div>
+            <p>
+              The noisy 512-pulse setting loses against the matched-read mean.
+              Noise-free early transients are easier to identify; near a settled
+              cycle, the readings can contain too little variation for a stable
+              fit. These are model-specific interpretations, not measured
+              hardware effects.
+            </p>
+            <p>
+              24 authored cells × 3 granularities × 2 starting phases × (one
+              noiseless + four noisy streams) = 720 complete trajectories. Three
+              budgets give 2,160 scored windows. All 1,474,560 pulses are
+              retained. No negative pulse multiplier or clipped pulse occurred.
+              No natural-population confidence interval or significance claim.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>What the application adds—and what remains untested</summary>
+          <div class="details">
+            <p>
+              This extends the paper’s calibration submodel with a
+              phase-labelled, source-bound readout review and an explicit
+              matched-read control. The candidate is ordinary local affine
+              system identification, not a new general learning algorithm.
+            </p>
+            <p>
+              No full E-RIDER/RIDER training, AIHWKit benchmark, array
+              experiment, physical device test, read-energy measurement or
+              neural-network accuracy improvement was reproduced. The author’s
+              supplied custom binary targets Linux, Python 3.10, x86-64 and
+              CUDA; it was not executed on this Mac.
+            </p>
+            <p>
+              The simulated response is linear, scalar, stationary and clipped
+              to [−1,1], with ideal readouts. Soft bounds vanish at saturation;
+              the paper’s global positive-response assumption is not asserted
+              over this full interval. This diagnostic does not test or refute
+              its convergence theorem. Read noise, nonlinear responses,
+              parameter drift, array effects and downstream training need
+              separate experiments.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Paper, protocol and independent reproduction</summary>
+          <div class="details">
+            <p>
+              Quan Xiao, Jindan Li, Zhaoxian Wu, Tayfun Gokmen and Tianyi Chen,
+              <em
+                >Dynamic Symmetric Point Tracking: Tackling Non-ideal Reference
+                in Analog In-memory Training</em
+              >, arXiv 2602.21321v2. All 36 physical pages, references, proofs
+              and appendices were read; rendered pages 6 and 32 inspected.
+            </p>
+            <p>
+              <a href="https://arxiv.org/abs/2602.21321v2">Pinned paper ↗</a> ·
+              <a
+                href="https://github.com/Jindanli898/E-RIDER/tree/51f6e7fedadf54cc08d3251b898f70366eb3a75a"
+                >Pinned author code ↗</a
+              >
+            </p>
+            <p>
+              Scientific freeze <code>727d45e</code> preceded scoring. First
+              results were preserved before an unchanged fresh run; all three
+              scientific JSON files are byte-identical. The independent checker
+              uses affine-form pulse recurrences and exact rational
+              pair-difference regression, verifying every pulse, readout, guard
+              and aggregate without importing the collector.
+            </p>
+            <p>
+              Only the upstream README, complete soft-bound reference
+              implementation and selected calibration sections were read—not the
+              whole repository. No source PDFs or author code are redistributed.
+              No author endorsement, affiliation or advising availability is
+              implied.
+            </p>
+            <p>
+              <a
+                href="https://github.com/Harsh23Kashyap/pulse-receipt/blob/main/PROTOCOL.md"
+                >Protocol ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/Harsh23Kashyap/pulse-receipt/blob/main/FINDINGS.md"
+                >Findings ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/Harsh23Kashyap/pulse-receipt/tree/main/results"
+                >Complete pulse traces ↗</a
+              >
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Harsh Kashyap / Pulse Receipt</span
+      ><a href="https://github.com/Harsh23Kashyap/pulse-receipt"
+        >Code & evidence ↗</a
+      ><a href="#">Back to top ↑</a>
+    </footer>
+  </body>
+</html>
