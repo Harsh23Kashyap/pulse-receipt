@@ -29,18 +29,20 @@ let index = null,
 const tabValues = new Map();
 const storage = {
   get(key) {
+    if (tabValues.has(key)) return tabValues.get(key);
     try {
-      return localStorage.getItem(key) ?? tabValues.get(key) ?? null;
+      return localStorage.getItem(key);
     } catch {
-      return tabValues.get(key) ?? null;
+      return null;
     }
   },
   set(key, value) {
-    tabValues.set(key, value);
     try {
       localStorage.setItem(key, value);
+      tabValues.delete(key);
       return true;
     } catch {
+      tabValues.set(key, value);
       return false;
     }
   },
