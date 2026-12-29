@@ -708,3 +708,124 @@ footer {
     transition: none !important;
   }
 }
+
+button {
+  min-width: 44px;
+}
+.plot,
+#readings,
+#fit-table,
+#strata {
+  overflow: auto;
+}
+.plot svg {
+  min-width: var(--plot-width);
+}
+.scope,
+.small,
+.eyebrow,
+.hero-bottom span,
+legend,
+.controls label,
+.receipt-heading p,
+.badge,
+.score p,
+.score span,
+.plot-title p,
+.plot-legend,
+.replay span,
+.memo p,
+.memo .eyebrow,
+.memo label,
+.primary-bars > div,
+.primary-bars strong,
+.primary-bars p,
+footer,
+table,
+button,
+select {
+  font-size: 14px;
+}
+.mono {
+  font-size: 14px !important;
+  white-space: pre-line;
+}
+.larger {
+  font-size: 19.2px;
+}
+.larger .scope,
+.larger .small,
+.larger .eyebrow,
+.larger .hero-bottom span,
+.larger legend,
+.larger label,
+.larger .receipt-heading p,
+.larger .badge,
+.larger .score p,
+.larger .score span,
+.larger .plot-title p,
+.larger .plot-legend,
+.larger .replay span,
+.larger .memo p,
+.larger .memo .eyebrow,
+.larger .memo label,
+.larger .primary-bars > div,
+.larger .primary-bars strong,
+.larger .primary-bars p,
+.larger footer,
+.larger table,
+.larger button,
+.larger select,
+.larger .details {
+  font-size: 1.05rem;
+}
+.larger .mono {
+  font-size: 16.8px !important;
+}
+.larger textarea {
+  font-size: 1.2rem;
+}
+.larger .plot svg {
+  min-width: calc(var(--plot-width) * 1.2);
+}
+@media (max-width: 1000px) {
+  header {
+    flex-direction: column;
+    align-items: start;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .hero-bottom {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hero-bottom > div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 24px 0 0;
+  }
+}
+@media (max-width: 650px) {
+  .section-title {
+    flex-direction: column;
+    align-items: start;
+  }
+  .section-title > button {
+    max-width: none;
+  }
+  .score {
+    display: block;
+  }
+  .score strong {
+    display: block;
+    text-align: left;
+    margin: 8px 0;
+  }
+  .segments {
+    flex-wrap: wrap;
+  }
+  .memo {
+    grid-template-columns: 1fr;
+  }
+}

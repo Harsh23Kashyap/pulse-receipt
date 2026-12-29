@@ -26,6 +26,25 @@ let index = null,
   },
   note = "",
   timer = null;
+const tabValues = new Map();
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key) ?? tabValues.get(key) ?? null;
+    } catch {
+      return tabValues.get(key) ?? null;
+    }
+  },
+  set(key, value) {
+    tabValues.set(key, value);
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
 const reasons = {
   accepted:
     "Both phase maps pass the registered guards. The fit uses only the eight saved readings.",
@@ -61,7 +80,7 @@ function plot(points, xmax, ymin, ymax, lines, active = -1) {
     xmax === 7
       ? Array.from({ length: 8 }, (_, i) => i)
       : [0, 0.25, 0.5, 0.75, 1].map((t) => xmax * t);
-  return `<div class="plot"><svg viewBox="0 0 ${width} 285" role="img" aria-label="Saved pulse states; x range 0 to ${xmax}${xmax === 7 ? ", window offsets 0 through 7 correspond to readings 1 through 8" : ""}; y range ${format(ymin)} to ${format(ymax)}. ${lines.map((l) => l.name + " " + format(l.value)).join("; ")}"><path d="M55 25V240H${right}" fill="none" stroke="var(--line)"/>${[ymin, (ymin + ymax) / 2, ymax].map((v) => `<text x="45" y="${y(v) + 5}" text-anchor="end" fill="var(--muted)" font-size="14">${v.toFixed(3)}</text>`).join("")}${ticks.map((t) => `<text x="${x(t)}" y="267" text-anchor="middle" fill="var(--muted)" font-size="14">${t}</text>`).join("")}${lines.map((l) => `<line x1="55" x2="${right}" y1="${y(l.value)}" y2="${y(l.value)}" stroke="${l.color}" stroke-dasharray="${l.dash || "5 5"}" stroke-width="1.5"/>`).join("")}<polyline points="${points.map((p) => `${x(p[0])},${y(p[1])}`).join(" ")}" fill="none" stroke="var(--amber)" stroke-width="2"/>${points.length <= 8 ? points.map((p, i) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${i === active ? 7 : 4}" fill="${i === active ? "var(--ink)" : "var(--amber)"}"/>`).join("") : ""}</svg></div>`;
+  return `<div class="plot" style="--plot-width:${width}px" role="region" tabindex="0" aria-label="${xmax === 7 ? "Last eight readings" : "Pulse history"}; scroll to inspect the full scale"><svg viewBox="0 0 ${width} 285" role="img" aria-label="Saved pulse states; x range 0 to ${xmax}${xmax === 7 ? ", window offsets 0 through 7 correspond to readings 1 through 8" : ""}; y range ${format(ymin)} to ${format(ymax)}. ${lines.map((l) => l.name + " " + format(l.value)).join("; ")}"><path d="M55 25V240H${right}" fill="none" stroke="var(--line)"/>${[ymin, (ymin + ymax) / 2, ymax].map((v) => `<text x="45" y="${y(v) + 5}" text-anchor="end" fill="var(--muted)" font-size="14">${v.toFixed(3)}</text>`).join("")}${ticks.map((t) => `<text x="${x(t)}" y="267" text-anchor="middle" fill="var(--muted)" font-size="14">${t}</text>`).join("")}${lines.map((l) => `<line x1="55" x2="${right}" y1="${y(l.value)}" y2="${y(l.value)}" stroke="${l.color}" stroke-dasharray="${l.dash || "5 5"}" stroke-width="1.5"/>`).join("")}<polyline points="${points.map((p) => `${x(p[0])},${y(p[1])}`).join(" ")}" fill="none" stroke="var(--amber)" stroke-width="2"/>${points.length <= 8 ? points.map((p, i) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${i === active ? 7 : 4}" fill="${i === active ? "var(--ink)" : "var(--amber)"}"/>`).join("") : ""}</svg></div>`;
 }
 function renderReadings() {
   const { run, row } = selected();
@@ -91,10 +110,15 @@ function renderReadings() {
     ) +
     `<div class="plot-legend"><span>True SP: dashed pale line, simulation oracle</span><span class="endpoint">Final state</span><span class="mean">Eight-read mean</span><span class="fit">Guarded fit (overlaps mean on fallback)</span></div>`;
   $("readings").innerHTML =
-    `<table><caption class="small">Exact selected window; display rounded to 8 significant figures.</caption><thead><tr><th scope="col">Reading</th><th scope="col">After pulse</th><th scope="col">Incoming pulse</th><th scope="col">Saved state</th></tr></thead><tbody>${row.window.map((w, i) => `<tr class="${i === state.reading ? "current" : ""}"><th scope="row">${i + 1}</th><td>${row.window_start_pulse + i}</td><td>${i === 0 ? "Before window" : row.transition_polarities[i - 1] > 0 ? "Up +" : "Down −"}</td><td>${w.toPrecision(8)}</td></tr>`).join("")}</tbody></table>`;
+    `<table><caption class="small">Last eight saved readings, shown to 8 significant figures.</caption><thead><tr><th scope="col">Reading</th><th scope="col">After pulse</th><th scope="col">Incoming pulse</th><th scope="col">Saved state</th></tr></thead><tbody>${row.window.map((w, i) => `<tr class="${i === state.reading ? "current" : ""}"><th scope="row">${i + 1}</th><td>${row.window_start_pulse + i}</td><td>${i === 0 ? "Window start" : row.transition_polarities[i - 1] > 0 ? "Up +" : "Down −"}</td><td>${w.toPrecision(8)}</td></tr>`).join("")}</tbody></table>`;
 }
 function render() {
   if (!cell) return;
+  const focusedPlot = document.activeElement?.closest(
+    "#overview .plot, #detail .plot",
+  );
+  const focusHost = focusedPlot?.parentElement;
+  const plotScroll = focusedPlot?.scrollLeft;
   const { run, row } = selected();
   $("device").value = state.device;
   for (const [id, key] of [
@@ -162,6 +186,11 @@ function render() {
       .join(
         "",
       )}</tbody></table><p class="small">Unprotected inferred reference: ${row.fit.unprotected_estimate === null ? "unavailable" : format(row.fit.unprotected_estimate)}. Guarded output: ${format(row.fit.estimate)}. All rejected windows remain in scoring.</p>`;
+  if (focusHost) {
+    const plot = focusHost.querySelector(".plot");
+    plot.scrollLeft = plotScroll;
+    plot.focus({ preventScroll: true });
+  }
 }
 function study() {
   const p = index.summary.primary,
@@ -174,20 +203,47 @@ function study() {
 function stop(message = "Static view; fit uses all eight readings.") {
   if (timer) clearInterval(timer);
   timer = null;
-  $("play").disabled = false;
+  $("play").disabled = !cell;
+  $("play").hidden = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("stop").disabled = true;
   $("motion-status").textContent = message;
 }
 function step() {
+  if (!cell) return;
   state.reading = (state.reading + 1) % 8;
-  renderReadings();
+  const circles = [...document.querySelectorAll("#detail circle")];
+  circles.forEach((circle, i) => {
+    circle.setAttribute("r", i === state.reading ? "7" : "4");
+    circle.setAttribute(
+      "fill",
+      i === state.reading ? "var(--ink)" : "var(--amber)",
+    );
+  });
+  document.querySelectorAll("#readings tbody tr").forEach((row, i) => {
+    row.classList.toggle("current", i === state.reading);
+  });
+  const pane = $("detail").querySelector(".plot"),
+    svg = pane.querySelector("svg"),
+    x =
+      (Number(circles[state.reading].getAttribute("cx")) *
+        svg.getBoundingClientRect().width) /
+      svg.viewBox.baseVal.width;
+  if (x < pane.scrollLeft + 16 || x > pane.scrollLeft + pane.clientWidth - 16) {
+    pane.scrollLeft = x - pane.clientWidth / 2;
+  }
   $("motion-status").textContent =
     `Saved reading ${state.reading + 1} highlighted; fit still uses all eight.`;
 }
-async function loadCell() {
+async function loadCell(restoreFocus = false) {
+  if (!index) return;
+  const returnToDevice =
+    restoreFocus ||
+    document.activeElement === $("device") ||
+    document.activeElement === $("retry");
   const ticket = ++epoch;
   stop();
   cell = null;
+  availability(false);
   $("loaded").hidden = true;
   $("loading").hidden = false;
   $("failure").hidden = true;
@@ -219,8 +275,18 @@ async function loadCell() {
     state.reading = -1;
     render();
     $("loaded").hidden = false;
+    availability(true);
+    stop();
+    if (returnToDevice && document.activeElement === document.body) {
+      $("device").focus({ preventScroll: true });
+    }
   } catch (e) {
-    if (ticket === epoch) $("failure").hidden = false;
+    if (ticket === epoch) {
+      cell = null;
+      availability(false);
+      stop("Saved readings unavailable");
+      $("failure").hidden = false;
+    }
   } finally {
     if (ticket === epoch) $("loading").hidden = true;
   }
@@ -243,14 +309,30 @@ function segments(id, choices, key) {
       }),
   );
 }
-async function load() {
-  index = null;
+async function load(restoreFocus = false) {
+  ++epoch;
+  stop("Loading saved results");
+  index = cell = null;
+  cache.clear();
+  availability(false);
+  $("loaded").hidden = true;
+  $("failure").hidden = true;
+  $("loading").hidden = false;
+  $("primary-chart").replaceChildren();
+  $("strata").replaceChildren();
   try {
     const r = await fetch("data.json", { cache: "no-cache" });
     if (!r.ok) throw Error("No index");
-    index = await r.json();
-    if (index.schema !== 1 || index.cells.length !== 24)
+    const candidate = await r.json();
+    if (
+      candidate.schema !== 1 ||
+      !Array.isArray(candidate.cells) ||
+      candidate.cells.length !== 24 ||
+      !candidate.cell_files ||
+      !candidate.summary
+    )
       throw Error("Unexpected index");
+    index = candidate;
     $("device").innerHTML = index.cells
       .map(
         (c) =>
@@ -292,8 +374,15 @@ async function load() {
       "budget",
     );
     study();
-    await loadCell();
+    await loadCell(restoreFocus);
   } catch (e) {
+    // Cell-only retry would skip initialization after a rejected index.
+    index = cell = null;
+    cache.clear();
+    availability(false);
+    stop("Saved results unavailable");
+    $("primary-chart").replaceChildren();
+    $("strata").replaceChildren();
     $("loading").hidden = true;
     $("loaded").hidden = true;
     $("failure").hidden = false;
@@ -309,8 +398,9 @@ $("replicate").onchange = (e) => {
   state.reading = -1;
   render();
 };
-$("retry").onclick = () => (index ? loadCell() : load());
+$("retry").onclick = () => (index ? loadCell(true) : load(true));
 $("reset").onclick = () => {
+  stop();
   state = {
     device: "D01",
     den: 64,
@@ -328,6 +418,7 @@ $("next").onclick = () => {
 };
 $("play").onclick = () => {
   stop();
+  if (!cell) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     $("motion-status").textContent = "Reduced motion: use Next reading.";
     return;
@@ -355,31 +446,39 @@ new IntersectionObserver((e) => {
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
   "change",
   (e) => {
-    if (e.matches) stop("Reduced motion: use Next reading.");
+    stop(
+      e.matches
+        ? "Reduced motion: use Next reading."
+        : "Static view; fit uses all eight readings.",
+    );
   },
 );
 try {
-  note = localStorage.getItem("pulse-receipt-note") || "";
+  note = storage.get("pulse-receipt-note") || "";
 } catch {}
 function preview() {
   $("note-preview").textContent = note || "No saved note.";
 }
 preview();
 $("edit").onclick = () => {
+  stop();
   $("note").value = note;
   $("editor").hidden = false;
   $("edit").hidden = true;
   $("note").focus();
 };
 $("cancel").onclick = () => {
+  stop();
   $("editor").hidden = true;
   $("edit").hidden = false;
   $("edit").focus();
 };
 $("save").onclick = () => {
+  stop();
   note = $("note").value;
   try {
-    localStorage.setItem("pulse-receipt-note", note);
+    if (!storage.set("pulse-receipt-note", note))
+      throw Error("Storage unavailable");
     $("note-status").textContent = "Note saved in this browser.";
   } catch {
     $("note-status").textContent =
@@ -389,6 +488,7 @@ $("save").onclick = () => {
   $("cancel").click();
 };
 $("export").onclick = () => {
+  stop();
   if (!cell) return;
   const { run, row } = selected(),
     receipt = {
@@ -414,15 +514,44 @@ $("export").onclick = () => {
   a.download = `pulse-receipt-${run.id}-N${row.budget}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  $("note-status").textContent = "Receipt exported. Check your downloads.";
+  $("note-status").textContent =
+    "Your browser should download a JSON file with these saved readings, fit details and your saved note.";
 };
-$("theme").onclick = () => {
-  const light = document.body.classList.toggle("light");
+function preferences() {
+  const light = storage.get("pulse-receipt-theme") === "light";
+  const large = storage.get("pulse-receipt-font") === "large";
+  document.body.classList.toggle("light", light);
+  document.body.classList.toggle("larger", large);
   $("theme").setAttribute(
     "aria-label",
     `Switch to ${light ? "dark" : "light"} appearance`,
   );
+  $("theme").setAttribute("aria-pressed", String(light));
+  $("font").textContent = large ? "Standard text" : "Larger text";
+  $("font").setAttribute("aria-pressed", String(large));
+}
+$("theme").onclick = () => {
+  storage.set(
+    "pulse-receipt-theme",
+    document.body.classList.contains("light") ? "dark" : "light",
+  );
+  preferences();
 };
+$("font").onclick = () => {
+  storage.set(
+    "pulse-receipt-font",
+    document.body.classList.contains("larger") ? "standard" : "large",
+  );
+  preferences();
+};
+function availability(ready) {
+  for (const control of document.querySelectorAll(
+    "#loaded button,#loaded select,#loaded textarea",
+  ))
+    control.disabled = !ready;
+  $("reset").disabled = !index;
+}
+preferences();
 load();
 
 window.addEventListener("resize", () => {

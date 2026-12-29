@@ -6,9 +6,10 @@
     <meta name="color-scheme" content="dark light" />
     <meta
       name="description"
-      content="A source-bound review of alternating-pulse calibration: read costs, eight saved readings, fit acceptance and averaging controls."
+      content="Compare a guarded calibration fit with the mean of the same eight saved readings, including read costs, rejected fits and simulated pulse phases."
     />
     <title>Pulse Receipt — count the reads</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
@@ -21,7 +22,8 @@
       <nav aria-label="Main">
         <a href="#bench">Review</a><a href="#study">Study</a
         ><a href="https://github.com/Harsh23Kashyap/pulse-receipt">Code ↗</a
-        ><button id="theme" aria-label="Switch to light appearance">◐</button>
+        ><button id="theme" aria-label="Switch to light appearance">◐</button
+        ><button id="font" aria-pressed="false">Larger text</button>
       </nav>
     </header>
     <main>
@@ -31,7 +33,7 @@
         <div class="hero-bottom">
           <p>
             Does fitting the pulse response beat simply averaging the same eight
-            readings? In this study, the primary difference is small—and most
+            readings? In this study, the primary difference is small, and most
             fits fall back.
           </p>
           <div>
@@ -50,7 +52,7 @@
         <div class="section-title">
           <div>
             <p class="eyebrow">01 / CALIBRATION REVIEW</p>
-            <h2 id="bench-title">Show the measurements.</h2>
+            <h2 id="bench-title">Inspect the saved readings.</h2>
           </div>
           <button id="reset">Reset illustration ↺</button>
         </div>
@@ -60,10 +62,10 @@
           simulations with ideal readouts, not measurements from physical
           hardware.
         </p>
-        <div id="loading" role="status">Loading checked evidence…</div>
+        <div id="loading" role="status">Loading saved results…</div>
         <div id="failure" role="alert" hidden>
-          Evidence could not be loaded or verified. Review and export are
-          unavailable. <button id="retry">Retry evidence</button>
+          Saved results could not be loaded or verified. The review and export
+          are unavailable. <button id="retry">Retry loading results</button>
         </div>
         <div id="loaded" hidden>
           <div class="controls">
@@ -99,8 +101,8 @@
             <div class="plot-title">
               <h3>Pulse history</h3>
               <p>
-                Overview: every 32nd saved state. The final eight readings below
-                are complete.
+                Overview: every 32nd saved state. Scroll to inspect the full
+                plot. The final eight readings below are complete.
               </p>
             </div>
             <div id="overview"></div>
@@ -109,8 +111,9 @@
             <div class="plot-title">
               <h3>Eight readouts. Seven transitions.</h3>
               <p>
-                Local vertical scale; offsets 0–7 are readings 1–8. Values shown
-                rounded. Export retains saved precision.
+                Local vertical scale; offsets 0–7 are readings 1–8. Scroll to
+                see all eight. Values are rounded here; export keeps saved
+                precision.
               </p>
             </div>
             <div id="detail"></div>
@@ -122,7 +125,12 @@
                 >Static view; fit uses all eight readings.</span
               >
             </div>
-            <div id="readings"></div>
+            <div
+              id="readings"
+              role="region"
+              tabindex="0"
+              aria-label="Last eight saved readings"
+            ></div>
           </div>
           <details>
             <summary>Inspect the fit and its fallback guards</summary>
@@ -134,7 +142,12 @@
                 noncontractive, polarity-inconsistent or out-of-bounds fits are
                 rejected; the candidate then uses the eight-read mean.
               </p>
-              <div id="fit-table"></div>
+              <div
+                id="fit-table"
+                role="region"
+                tabindex="0"
+                aria-label="Fit parameters and guard outcome"
+              ></div>
               <p>
                 The fitted rule and mean each require eight state readings. The
                 endpoint needs one. None uses extra pulses beyond the selected
@@ -148,14 +161,15 @@
               <h3>Keep the inputs and the decision.</h3>
               <p>
                 Export the exact readout window, pulse phases, fit diagnostics,
-                control results, protocol hash and your note. Scientific values
-                are read-only; notes stay in this browser.
+                control results, protocol hash and your note. The values come
+                from the saved study. Your saved note applies across this
+                project; unsaved edits are excluded from exports.
               </p>
             </div>
             <div>
               <button id="edit">Write a review note</button>
               <div id="editor" hidden>
-                <label for="note">Personal review note</label
+                <label for="note">Project review note</label
                 ><textarea id="note" rows="4" maxlength="4000"></textarea>
                 <div class="replay">
                   <button id="save">Save note</button
@@ -177,7 +191,7 @@
           reference error by about <strong>0.39%</strong> relative to the
           eight-read mean. Across the 24 authored devices, 7 improve, 6 worsen
           and 11 tie within the registered tolerance. That does not establish a
-          robust general improvement.
+          general improvement.
         </p>
         <div id="primary-chart"></div>
         <p class="scope">
@@ -188,7 +202,12 @@
         <details>
           <summary>See all budgets, including the noisy loss</summary>
           <div class="details">
-            <div id="strata"></div>
+            <div
+              id="strata"
+              role="region"
+              tabindex="0"
+              aria-label="All registered noise and pulse-budget results"
+            ></div>
             <p>
               The noisy 512-pulse setting loses against the matched-read mean.
               Noise-free early transients are easier to identify; near a settled
@@ -206,13 +225,13 @@
           </div>
         </details>
         <details>
-          <summary>What the application adds—and what remains untested</summary>
+          <summary>What this review tool covers</summary>
           <div class="details">
             <p>
-              This extends the paper’s calibration submodel with a
-              phase-labelled, source-bound readout review and an explicit
-              matched-read control. The candidate is ordinary local affine
-              system identification, not a new general learning algorithm.
+              The tool lets you inspect pulse phases, the last eight readings,
+              fit guards and the matched-read comparison from the paper’s
+              calibration submodel. The candidate uses ordinary local affine
+              system identification; it is not a new general learning algorithm.
             </p>
             <p>
               No full E-RIDER/RIDER training, AIHWKit benchmark, array
