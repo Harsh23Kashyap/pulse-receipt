@@ -524,10 +524,6 @@ function preferences() {
   const large = storage.get("pulse-receipt-font") === "large";
   document.body.classList.toggle("light", light);
   document.body.classList.toggle("larger", large);
-  $("theme").setAttribute(
-    "aria-label",
-    `Switch to ${light ? "dark" : "light"} appearance`,
-  );
   $("theme").setAttribute("aria-pressed", String(light));
   $("font").textContent = large ? "Standard text" : "Larger text";
   $("font").setAttribute("aria-pressed", String(large));
